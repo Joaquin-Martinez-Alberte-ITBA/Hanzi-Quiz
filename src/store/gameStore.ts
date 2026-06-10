@@ -151,6 +151,7 @@ export const useGameStore = create<GameStore>()(
 
       reset: () => set({ status: 'idle', ...initialRound }),
     }),
-    { name: 'hanzi-quiz-round', version: 2 },
+    // v3: quiz-easy y quiz-hard intercambiaron formato; descarta rondas viejas
+    { name: 'hanzi-quiz-round', version: 3 },
   ),
 );

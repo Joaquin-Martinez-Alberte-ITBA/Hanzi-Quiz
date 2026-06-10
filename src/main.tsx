@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { useGameStore } from './store/gameStore';
 import { useProgressStore } from './store/progressStore';
+import { matchesMeaning, matchesPinyin } from './utils/text';
 import './index.css';
 
 if (import.meta.env.DEV) {
@@ -10,6 +11,8 @@ if (import.meta.env.DEV) {
   (window as unknown as Record<string, unknown>).__hq = {
     game: useGameStore,
     progress: useProgressStore,
+    matchesMeaning,
+    matchesPinyin,
   };
 }
 
