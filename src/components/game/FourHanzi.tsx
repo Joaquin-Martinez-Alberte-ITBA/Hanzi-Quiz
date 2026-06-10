@@ -13,7 +13,7 @@ export const FourHanzi = () => {
         <HanziCard
           main={question.pinyin}
           sub={question.meaning}
-          mainClassName="text-5xl font-medium sm:text-6xl"
+          mainClassName="text-5xl sm:text-6xl"
         />
       }
       renderOption={(entry) => (

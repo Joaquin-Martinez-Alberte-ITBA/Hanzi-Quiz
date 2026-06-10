@@ -47,13 +47,13 @@ export const Game = () => {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-4 py-4">
-      <header className="flex items-center gap-4">
+      <header className="flex items-center gap-3">
         <button
           type="button"
           onClick={() => navigate(`/level/${level}`)}
           aria-label="Salir (tu progreso se guarda)"
           title="Salir — tu progreso se guarda"
-          className="rounded-full p-2 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-900 dark:hover:text-neutral-300"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink-600 bg-ink-800 font-extrabold text-paper-dim transition hover:brightness-125"
         >
           ✕
         </button>
@@ -61,20 +61,24 @@ export const Game = () => {
         <LivesDisplay lives={lives} />
       </header>
 
-      <div className="mt-2 flex items-center justify-between px-1 text-sm text-neutral-500 dark:text-neutral-400">
-        <span>
+      <div className="mt-3 flex items-center justify-between">
+        <span className="pill bg-ink-800 text-paper/60">
           {currentIndex + 1} / {total}
         </span>
-        <span className="flex items-center gap-3">
-          {streak >= 3 && <span>🔥 ×{streak}</span>}
-          <span>⭐ +{pointsRound}</span>
+        <span className="flex items-center gap-2">
+          {streak >= 3 && (
+            <span className="pill bg-crimson/15 text-crimson">🔥 ×{streak}</span>
+          )}
+          <span className="pill bg-gold/10 text-gold-pale">⭐ +{pointsRound}</span>
         </span>
       </div>
 
       {showAd && <AdSlot position="between-questions" className="my-2" />}
 
       <main className="flex flex-1 flex-col justify-center py-8">
-        <ModeComponent key={currentIndex} />
+        <div key={currentIndex} className="animate-rise">
+          <ModeComponent />
+        </div>
       </main>
 
       <footer className="flex min-h-16 items-center justify-center pb-4">
@@ -83,7 +87,7 @@ export const Game = () => {
             type="button"
             autoFocus
             onClick={nextQuestion}
-            className="w-full max-w-sm rounded-2xl bg-neutral-900 px-4 py-3 font-medium text-white transition-transform active:scale-[0.98] dark:bg-neutral-100 dark:text-neutral-900"
+            className="btn-3d w-full max-w-sm bg-crimson px-4 py-4 text-lg text-white shadow-btn-crimson"
           >
             {gameOver || isLast ? 'Ver resultados' : 'Siguiente'}
           </button>

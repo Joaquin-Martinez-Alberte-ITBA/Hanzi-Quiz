@@ -7,7 +7,7 @@ import { Results } from './pages/Results';
 export default function App() {
   return (
     <BrowserRouter>
-      <div className="min-h-dvh bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+      <div className="min-h-dvh">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/level/:levelKey" element={<Level />} />

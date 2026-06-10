@@ -49,45 +49,43 @@ export const TextQuiz = ({ prompt, placeholder, hint, check, reveal }: TextQuizP
           value={value}
           onChange={(event) => setValue(event.target.value)}
           placeholder={placeholder}
-          disabled={answered}
+          disabled={answered || awaitingRescue}
           autoFocus
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          className={`w-full rounded-2xl border-2 bg-transparent px-4 py-3 text-center text-lg outline-none transition-colors placeholder:text-neutral-400 focus:border-neutral-500 disabled:opacity-60 dark:placeholder:text-neutral-600 ${
-            shaking
-              ? 'animate-shake border-wrong'
-              : 'border-neutral-200 dark:border-neutral-800'
+          className={`w-full rounded-2xl border-2 bg-ink-800 px-4 py-3 text-center text-lg font-bold text-paper outline-none transition-colors placeholder:font-semibold placeholder:text-paper/30 focus:border-gold disabled:opacity-50 ${
+            shaking ? 'animate-shake border-crimson' : 'border-ink-600'
           }`}
         />
         {!answered && (
           <button
             type="submit"
-            disabled={!value.trim()}
-            className="rounded-2xl bg-neutral-900 px-4 py-3 font-medium text-white transition-opacity disabled:opacity-40 dark:bg-neutral-100 dark:text-neutral-900"
+            disabled={!value.trim() || awaitingRescue}
+            className="btn-3d w-full bg-crimson px-4 py-3 text-white shadow-btn-crimson"
           >
             Comprobar
           </button>
         )}
       </div>
 
-      {!answered && failedCurrent && (
-        <p className="text-sm font-medium text-wrong">
+      {!answered && failedCurrent && !awaitingRescue && (
+        <p className="text-sm font-extrabold text-crimson">
           Incorrecto, probá otra vez.
         </p>
       )}
       {solvedIt && (
-        <p className="text-sm font-medium text-correct">
+        <p className="animate-pop text-sm font-extrabold text-jade">
           ¡Correcto! {reveal(question)}
         </p>
       )}
       {answered && gameOver && (
-        <p className="text-center text-sm font-medium text-wrong">
+        <p className="text-center text-sm font-extrabold text-crimson">
           Te quedaste sin vidas. La respuesta era: {reveal(question)}
         </p>
       )}
       {hint && !answered && (
-        <p className="text-xs text-neutral-400 dark:text-neutral-600">{hint}</p>
+        <p className="text-xs font-semibold text-paper/40">{hint}</p>
       )}
     </form>
   );

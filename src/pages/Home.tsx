@@ -2,17 +2,9 @@ import { useNavigate } from 'react-router-dom';
 import { useGameStore } from '../store/gameStore';
 import { useProgressStore } from '../store/progressStore';
 import { getPool } from '../data';
+import { LEVEL_INFO } from '../config';
 import { AdSlot } from '../components/ui/AdSlot';
 import { PointsBadge } from '../components/ui/PointsBadge';
-import type { LevelKey } from '../types';
-
-const LEVEL_TILES: { key: LevelKey; label: string; sub: string; wide?: boolean }[] = [
-  { key: '1', label: 'HSK 1', sub: 'Básico' },
-  { key: '2', label: 'HSK 2', sub: 'Elemental' },
-  { key: '3', label: 'HSK 3', sub: 'Intermedio' },
-  { key: '12', label: 'HSK 1-2', sub: 'Combinado' },
-  { key: '123', label: 'HSK 1-3', sub: 'Todo el mazo', wide: true },
-];
 
 export const Home = () => {
   const navigate = useNavigate();
@@ -23,27 +15,32 @@ export const Home = () => {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col gap-8 px-4 py-8">
-      <header className="flex items-start justify-between">
-        <div>
-          <h1 className="text-3xl font-bold sm:text-4xl">
-            <span lang="zh-Hans" className="font-hanzi text-wrong">
-              汉字
-            </span>{' '}
-            Hanzi Quiz
-          </h1>
-          <p className="mt-1 text-neutral-500 dark:text-neutral-400">
-            Aprendé caracteres chinos jugando
-          </p>
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-crimson to-crimson-dark font-brush text-3xl text-white shadow-btn-crimson"
+          >
+            汉
+          </span>
+          <div>
+            <h1 className="text-2xl font-black leading-tight sm:text-3xl">
+              Hanzi Quiz
+            </h1>
+            <p className="text-sm font-semibold text-paper/50">
+              Aprendé caracteres chinos jugando
+            </p>
+          </div>
         </div>
         <PointsBadge />
       </header>
 
       <section>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+        <h2 className="mb-3 text-sm font-extrabold uppercase tracking-widest text-paper/40">
           Niveles
         </h2>
         <div className="grid grid-cols-2 gap-3">
-          {LEVEL_TILES.map(({ key, label, sub, wide }) => {
+          {LEVEL_INFO.map(({ key, label, sub, char, tileClass, charClass, wide }) => {
             const total = getPool(key).length;
             const completed = completedLevels[key] === true;
             const isActive = activeLevel === key;
@@ -57,38 +54,41 @@ export const Home = () => {
                 key={key}
                 type="button"
                 onClick={() => navigate(`/level/${key}`)}
-                className={`flex flex-col justify-between rounded-3xl border-2 border-neutral-200 p-4 text-left transition-colors hover:border-neutral-400 active:scale-[0.99] dark:border-neutral-800 dark:hover:border-neutral-600 ${
-                  wide ? 'col-span-2' : 'aspect-square'
+                className={`relative flex flex-col justify-between overflow-hidden rounded-3xl border bg-gradient-to-br p-4 text-left transition-all duration-100 hover:brightness-110 active:scale-[0.98] ${tileClass} ${
+                  wide ? 'col-span-2 min-h-28' : 'aspect-square'
                 }`}
               >
-                <div className="flex w-full items-start justify-between gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute -bottom-7 -right-3 select-none font-brush text-[7.5rem] leading-none opacity-25 ${charClass}`}
+                >
+                  {char}
+                </span>
+
+                <div className="relative z-10 flex w-full items-start justify-between gap-2">
                   <div>
-                    <span className="block text-xl font-bold">{label}</span>
-                    <span className="block text-sm text-neutral-500 dark:text-neutral-400">
+                    <span className="block text-xl font-black">{label}</span>
+                    <span className="block text-sm font-bold text-paper/60">
                       {sub}
                     </span>
                   </div>
                   {completed ? (
-                    <span className="rounded-full bg-correct/10 px-2 py-0.5 text-xs font-semibold text-correct">
-                      ✓ Completado
-                    </span>
+                    <span className="pill bg-gold text-xs text-ink-950">✓</span>
                   ) : (
                     isActive && (
-                      <span className="rounded-full bg-wrong/10 px-2 py-0.5 text-xs font-semibold text-wrong">
-                        ● En curso
-                      </span>
+                      <span className="pill bg-crimson text-xs text-white">●</span>
                     )
                   )}
                 </div>
 
-                <div className={`w-full ${wide ? 'mt-4' : ''}`}>
-                  <span className="block text-sm font-medium text-neutral-500 dark:text-neutral-400">
+                <div className="relative z-10 w-full">
+                  <span className="block text-sm font-extrabold text-paper/70">
                     {total} caracteres
                   </span>
                   {isActive && (
-                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-black/30">
                       <div
-                        className="h-full rounded-full bg-correct transition-[width]"
+                        className="h-full rounded-full bg-gradient-to-r from-gold-dark to-gold-pale transition-[width]"
                         style={{ width: `${activePercent}%` }}
                       />
                     </div>
@@ -102,7 +102,7 @@ export const Home = () => {
 
       <AdSlot position="bottom" />
 
-      <footer className="mt-auto text-center text-xs text-neutral-400 dark:text-neutral-600">
+      <footer className="mt-auto text-center text-xs font-semibold text-paper/40">
         Sumá ⭐ respondiendo bien y usalos para conseguir vidas extra
       </footer>
     </div>

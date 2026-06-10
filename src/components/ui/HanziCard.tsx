@@ -7,18 +7,17 @@ interface HanziCardProps {
   mainClassName?: string;
 }
 
+/** Ficha de papel: el prompt de la pregunta como tarjeta física. */
 export const HanziCard = ({ main, sub, mainClassName }: HanziCardProps) => (
-  <div className="select-none text-center">
+  <div className="mx-auto w-full max-w-sm select-none rounded-3xl bg-paper px-6 py-10 text-center text-paper-ink shadow-card-paper">
     <div
       lang="zh-Hans"
-      className={`font-hanzi leading-tight ${mainClassName ?? 'text-7xl sm:text-8xl'}`}
+      className={`font-hanzi font-bold leading-tight ${mainClassName ?? 'text-7xl sm:text-8xl'}`}
     >
       {main}
     </div>
     {sub && (
-      <div className="mt-3 text-lg text-neutral-500 dark:text-neutral-400">
-        {sub}
-      </div>
+      <div className="mt-4 text-lg font-bold text-paper-soft">{sub}</div>
     )}
   </div>
 );

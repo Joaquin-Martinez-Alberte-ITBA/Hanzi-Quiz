@@ -29,17 +29,17 @@ export const RescuePanel = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Te quedaste sin vidas"
     >
-      <div className="flex w-full max-w-sm flex-col gap-3 rounded-3xl bg-white p-6 text-center shadow-xl dark:bg-neutral-900">
-        <span className="text-4xl" aria-hidden="true">
+      <div className="animate-rise flex w-full max-w-sm flex-col gap-3 rounded-3xl border border-ink-600 bg-ink-800 p-6 text-center shadow-2xl">
+        <span className="animate-heartbeat text-5xl" aria-hidden="true">
           💔
         </span>
-        <h2 className="text-xl font-bold">Te quedaste sin vidas</h2>
-        <p className="text-sm text-neutral-500 dark:text-neutral-400">
+        <h2 className="text-2xl font-black">¡Te quedaste sin vidas!</h2>
+        <p className="text-sm font-semibold text-paper/60">
           Conseguí una vida extra para seguir la ronda donde estabas.
         </p>
 
@@ -47,7 +47,7 @@ export const RescuePanel = () => {
           type="button"
           onClick={watchAd}
           disabled={loadingAd}
-          className="rounded-2xl bg-correct px-4 py-3 font-medium text-white transition-transform active:scale-[0.98] disabled:opacity-60"
+          className="btn-3d bg-jade px-4 py-4 text-white shadow-btn-jade"
         >
           {loadingAd ? 'Cargando video…' : '▶ Ver video · +1 vida'}
         </button>
@@ -56,12 +56,12 @@ export const RescuePanel = () => {
           type="button"
           onClick={buyLife}
           disabled={points < LIFE_COST}
-          className="rounded-2xl bg-neutral-900 px-4 py-3 font-medium text-white transition-transform active:scale-[0.98] disabled:opacity-40 dark:bg-neutral-100 dark:text-neutral-900"
+          className="btn-3d bg-gold px-4 py-4 text-ink-950 shadow-btn-gold"
         >
           Usar {LIFE_COST} ⭐ · +1 vida
         </button>
         {points < LIFE_COST && (
-          <p className="-mt-1 text-xs text-neutral-400 dark:text-neutral-600">
+          <p className="-mt-1 text-xs font-semibold text-paper/40">
             Tenés {points} ⭐ — te faltan {LIFE_COST - points}
           </p>
         )}
@@ -69,7 +69,7 @@ export const RescuePanel = () => {
         <button
           type="button"
           onClick={surrender}
-          className="rounded-2xl border-2 border-neutral-200 px-4 py-3 font-medium transition-colors hover:border-neutral-400 dark:border-neutral-800 dark:hover:border-neutral-600"
+          className="btn-3d border-2 border-ink-600 bg-transparent px-4 py-3 text-paper/70"
         >
           Terminar ronda
         </button>

@@ -8,9 +8,9 @@ interface MultipleChoiceProps {
 }
 
 /**
- * Base de los modos de 4 opciones. El botón incorrecto queda deshabilitado
- * y en rojo; se puede seguir intentando mientras haya vidas. El correcto se
- * marca en verde al acertar o se revela al agotarse las vidas.
+ * Base de los modos de 4 opciones. El botón incorrecto queda hundido y en
+ * rojo; se puede seguir intentando mientras haya vidas. El correcto se
+ * marca en jade al acertar o se revela al agotarse las vidas.
  */
 export const MultipleChoice = ({ prompt, renderOption }: MultipleChoiceProps) => {
   const { question, options, answered, awaitingRescue, answer, gameOver } =
@@ -30,17 +30,17 @@ export const MultipleChoice = ({ prompt, renderOption }: MultipleChoiceProps) =>
 
   const optionClass = (option: HanziEntry) => {
     const base =
-      'flex min-h-[5.5rem] items-center justify-center rounded-2xl border-2 px-3 py-4 text-center transition-colors';
+      'btn-3d flex min-h-[5.5rem] items-center justify-center px-3 py-4 text-center';
     if (answered && option.hanzi === question.hanzi) {
-      return `${base} border-correct bg-correct/10 text-correct`;
+      return `${base} animate-pop bg-jade text-white shadow-btn-jade`;
     }
     if (wrongPicks.has(option.hanzi)) {
-      return `${base} border-wrong bg-wrong/10 text-wrong opacity-70`;
+      return `${base} translate-y-[5px] bg-crimson-deep text-paper/50 shadow-none`;
     }
     if (answered) {
-      return `${base} border-neutral-200 opacity-40 dark:border-neutral-800`;
+      return `${base} pointer-events-none bg-ink-800 text-paper/30 shadow-none`;
     }
-    return `${base} border-neutral-200 hover:border-neutral-400 active:scale-[0.98] dark:border-neutral-800 dark:hover:border-neutral-600`;
+    return `${base} border border-ink-500/50 bg-ink-700 text-paper shadow-btn-ink hover:brightness-110`;
   };
 
   return (
@@ -51,7 +51,7 @@ export const MultipleChoice = ({ prompt, renderOption }: MultipleChoiceProps) =>
           <button
             key={option.hanzi}
             type="button"
-            disabled={answered || wrongPicks.has(option.hanzi)}
+            aria-disabled={answered || wrongPicks.has(option.hanzi)}
             onClick={() => handlePick(option)}
             className={optionClass(option)}
           >
@@ -60,9 +60,9 @@ export const MultipleChoice = ({ prompt, renderOption }: MultipleChoiceProps) =>
         ))}
       </div>
       {answered && gameOver && (
-        <p className="text-center text-sm font-medium text-wrong">
+        <p className="text-center text-sm font-extrabold text-crimson">
           Te quedaste sin vidas. La respuesta correcta era{' '}
-          <span lang="zh-Hans" className="font-hanzi">
+          <span lang="zh-Hans" className="font-hanzi text-base">
             {question.hanzi}
           </span>{' '}
           ({question.pinyin}).

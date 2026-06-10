@@ -26,8 +26,10 @@ hispanohablantes que estudian mandarín. Inspirado en la mecánica de
   marcado ✓ y se puede seguir jugando para repasar.
 - Pantalla de resultados con porcentaje, puntos ganados, mejor racha y
   lista de caracteres fallados para repasar.
-- Modo claro/oscuro automático (`prefers-color-scheme`) y diseño
-  responsive (mobile-first).
+- **Dirección de arte propia**: tema oscuro "tinta y laca" (rojo
+  cinabrio, dorado imperial, jade), botones chunky con efecto 3D,
+  vidas como corazones, la pregunta como ficha de papel y caligrafía
+  china decorativa (Ma Shan Zheng). Diseño responsive (mobile-first).
 - **Listo para publicidad sin refactorizar**: `AdSlot` (banners, vacío
   por ahora) y `services/ads.ts` (rewarded video, simulado por ahora)
   son los únicos puntos a completar al integrar AdSense/AdMob.

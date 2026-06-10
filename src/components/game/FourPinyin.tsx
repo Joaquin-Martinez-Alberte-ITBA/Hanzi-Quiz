@@ -12,8 +12,8 @@ export const FourPinyin = () => {
       prompt={<HanziCard main={question.hanzi} />}
       renderOption={(entry) => (
         <span className="flex flex-col gap-1">
-          <span className="text-xl font-semibold">{entry.pinyin}</span>
-          <span className="text-sm text-neutral-500 dark:text-neutral-400">
+          <span className="text-xl font-extrabold">{entry.pinyin}</span>
+          <span className="text-sm font-semibold opacity-70">
             {entry.meaning}
           </span>
         </span>

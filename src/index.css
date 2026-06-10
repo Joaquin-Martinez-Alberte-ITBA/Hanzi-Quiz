@@ -2,8 +2,40 @@
 @tailwind components;
 @tailwind utilities;
 
-html {
-  -webkit-tap-highlight-color: transparent;
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-ink-950 font-display text-paper antialiased;
+    background-image:
+      radial-gradient(55rem 38rem at 115% -12%, rgba(226, 72, 61, 0.1), transparent 60%),
+      radial-gradient(45rem 32rem at -15% 112%, rgba(239, 190, 82, 0.06), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  a:focus-visible {
+    outline: 2px solid theme('colors.gold.DEFAULT');
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgba(226, 72, 61, 0.45);
+  }
+}
+
+@layer components {
+  /* Botón "chunky" de juego: borde inferior 3D que se hunde al presionar */
+  .btn-3d {
+    @apply select-none rounded-2xl font-extrabold transition-all duration-100 active:translate-y-[5px] active:shadow-none disabled:pointer-events-none disabled:opacity-40;
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-extrabold;
+  }
 }
 
 @keyframes shake {
@@ -28,4 +60,55 @@ html {
 
 .animate-shake {
   animation: shake 0.4s ease-in-out;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-pop {
+  animation: pop 0.25s ease-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise 0.28s ease-out;
+}
+
+@keyframes heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.15);
+  }
+  45% {
+    transform: scale(1);
+  }
+  65% {
+    transform: scale(1.12);
+  }
+}
+
+.animate-heartbeat {
+  animation: heartbeat 1.4s ease-in-out infinite;
 }

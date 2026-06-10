@@ -2,20 +2,10 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useGameStore } from '../store/gameStore';
 import { useProgressStore } from '../store/progressStore';
 import { getPool } from '../data';
-import { MODE_INFO } from '../config';
+import { LEVEL_INFO, MODE_INFO } from '../config';
 import { AdSlot } from '../components/ui/AdSlot';
 import { PointsBadge } from '../components/ui/PointsBadge';
 import type { GameMode, LevelKey } from '../types';
-
-const VALID_LEVELS: LevelKey[] = ['1', '2', '3', '12', '123'];
-
-const LEVEL_LABELS: Record<LevelKey, string> = {
-  '1': 'HSK 1',
-  '2': 'HSK 2',
-  '3': 'HSK 3',
-  '12': 'HSK 1-2',
-  '123': 'HSK 1-3',
-};
 
 export const Level = () => {
   const navigate = useNavigate();
@@ -29,10 +19,9 @@ export const Level = () => {
   const questionsCount = useGameStore((s) => s.questions.length);
   const lives = useGameStore((s) => s.lives);
 
-  if (!VALID_LEVELS.includes(levelKey as LevelKey)) {
-    return <Navigate to="/" replace />;
-  }
-  const level = levelKey as LevelKey;
+  const info = LEVEL_INFO.find((l) => l.key === levelKey);
+  if (!info) return <Navigate to="/" replace />;
+  const level = info.key as LevelKey;
 
   const total = getPool(level).length;
   const completed = completedLevels[level] === true;
@@ -62,22 +51,28 @@ export const Level = () => {
           type="button"
           onClick={() => navigate('/')}
           aria-label="Volver al inicio"
-          className="rounded-full p-2 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-900 dark:hover:text-neutral-300"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink-600 bg-ink-800 font-extrabold text-paper-dim transition hover:brightness-125"
         >
           ←
         </button>
-        <div>
-          <h1 className="text-2xl font-bold">{LEVEL_LABELS[level]}</h1>
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">
-            {total} caracteres
+        <span
+          aria-hidden="true"
+          className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl border bg-gradient-to-br font-brush text-2xl ${info.tileClass} ${info.charClass}`}
+        >
+          {info.char}
+        </span>
+        <div className="min-w-0">
+          <h1 className="flex items-center gap-2 text-2xl font-black leading-tight">
+            {info.label}
+            {completed && (
+              <span className="pill bg-gold text-xs text-ink-950">✓ Completado</span>
+            )}
+          </h1>
+          <p className="text-sm font-semibold text-paper/50">
+            {info.sub} · {total} caracteres
           </p>
         </div>
-        {completed && (
-          <span className="rounded-full bg-correct/10 px-2 py-0.5 text-xs font-semibold text-correct">
-            ✓ Completado
-          </span>
-        )}
-        <span className="ml-auto">
+        <span className="ml-auto shrink-0">
           <PointsBadge />
         </span>
       </header>
@@ -86,53 +81,51 @@ export const Level = () => {
         <button
           type="button"
           onClick={() => navigate('/game')}
-          className="flex items-center justify-between rounded-3xl border-2 border-correct bg-correct/5 px-4 py-4 text-left transition-transform active:scale-[0.99]"
+          className="btn-3d flex w-full items-center justify-between bg-jade px-5 py-4 text-left text-white shadow-btn-jade"
         >
           <span>
-            <span className="block font-semibold text-correct">▶ Continuar partida</span>
-            <span className="block text-sm text-neutral-500 dark:text-neutral-400">
+            <span className="block font-black">▶ Continuar partida</span>
+            <span className="block text-sm font-semibold text-white/80">
               {activeModeInfo.title} · pregunta {Math.min(answersCount + 1, questionsCount)} de{' '}
               {questionsCount} · {lives} {lives === 1 ? 'vida' : 'vidas'}
             </span>
           </span>
-          <span aria-hidden="true" className="text-correct">
+          <span aria-hidden="true" className="text-2xl font-black">
             →
           </span>
         </button>
       )}
 
       <section>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+        <h2 className="mb-3 text-sm font-extrabold uppercase tracking-widest text-paper/40">
           Modo de juego
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {MODE_INFO.map(({ key, icon, title, description, enabled }) => (
+          {MODE_INFO.map(({ key, icon, title, description, enabled, iconClass }) => (
             <button
               key={key}
               type="button"
               disabled={!enabled}
               onClick={() => handleStart(key)}
-              className={`flex items-center gap-4 rounded-2xl border-2 px-4 py-4 text-left transition-colors ${
-                hasActiveRound && key === activeMode
-                  ? 'border-correct'
-                  : 'border-neutral-200 dark:border-neutral-800'
-              } ${
-                enabled
-                  ? 'hover:border-neutral-400 active:scale-[0.99] dark:hover:border-neutral-600'
-                  : 'cursor-not-allowed opacity-50'
-              }`}
+              className="btn-3d flex items-center gap-4 border border-ink-600 bg-ink-800 px-4 py-4 text-left shadow-btn-ink hover:brightness-110 disabled:opacity-50"
             >
-              <span className="font-hanzi text-3xl" aria-hidden="true">
+              <span
+                aria-hidden="true"
+                className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl border font-hanzi text-2xl ${iconClass}`}
+              >
                 {icon}
               </span>
-              <span>
-                <span className="block font-semibold">
+              <span className="min-w-0">
+                <span className="flex items-center gap-2 font-extrabold">
                   {title}
                   {hasActiveRound && key === activeMode && (
-                    <span className="ml-2 text-xs font-medium text-correct">en curso</span>
+                    <span className="pill bg-jade/15 text-xs text-jade">en curso</span>
+                  )}
+                  {!enabled && (
+                    <span className="pill bg-gold/15 text-xs text-gold">pronto</span>
                   )}
                 </span>
-                <span className="block text-sm text-neutral-500 dark:text-neutral-400">
+                <span className="block text-sm font-semibold text-paper/50">
                   {description}
                 </span>
               </span>
@@ -143,7 +136,7 @@ export const Level = () => {
 
       <AdSlot position="bottom" />
 
-      <footer className="mt-auto text-center text-xs text-neutral-400 dark:text-neutral-600">
+      <footer className="mt-auto text-center text-xs font-semibold text-paper/40">
         Tu progreso se guarda solo: podés salir de una partida y seguir después
       </footer>
     </div>
