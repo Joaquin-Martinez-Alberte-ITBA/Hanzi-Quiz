@@ -15,6 +15,7 @@ export function useGameEngine() {
   const pool = useGameStore((s) => s.questions);
   const answered = useGameStore((s) => s.answered);
   const failedCurrent = useGameStore((s) => s.failedCurrent);
+  const awaitingRescue = useGameStore((s) => s.awaitingRescue);
   const lives = useGameStore((s) => s.lives);
   const registerCorrect = useGameStore((s) => s.registerCorrect);
   const registerWrong = useGameStore((s) => s.registerWrong);
@@ -33,8 +34,9 @@ export function useGameEngine() {
     options,
     answered,
     failedCurrent,
+    awaitingRescue,
     lives,
-    /** la ronda terminó por quedarse sin vidas */
+    /** la ronda terminó por quedarse sin vidas (tras rendirse) */
     gameOver: lives <= 0,
     answer,
   };

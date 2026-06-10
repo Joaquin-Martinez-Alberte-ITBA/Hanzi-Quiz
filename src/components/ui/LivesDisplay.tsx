@@ -1,4 +1,4 @@
-import { INITIAL_LIVES } from '../../store/gameStore';
+import { INITIAL_LIVES } from '../../config';
 
 interface LivesDisplayProps {
   lives: number;

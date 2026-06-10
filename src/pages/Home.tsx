@@ -1,153 +1,109 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGameStore } from '../store/gameStore';
+import { useProgressStore } from '../store/progressStore';
 import { getPool } from '../data';
 import { AdSlot } from '../components/ui/AdSlot';
-import type { GameMode, LevelKey } from '../types';
+import { PointsBadge } from '../components/ui/PointsBadge';
+import type { LevelKey } from '../types';
 
-const LEVELS: { key: LevelKey; label: string }[] = [
-  { key: '1', label: 'HSK 1' },
-  { key: '2', label: 'HSK 2' },
-  { key: '3', label: 'HSK 3' },
-  { key: '12', label: 'HSK 1-2' },
-  { key: '123', label: 'HSK 1-3' },
-];
-
-const MODES: {
-  key: GameMode;
-  icon: string;
-  title: string;
-  description: string;
-  enabled: boolean;
-}[] = [
-  {
-    key: 'four-hanzi',
-    icon: '汉',
-    title: '4 hanzi',
-    description: 'Leé el pinyin y elegí el carácter',
-    enabled: true,
-  },
-  {
-    key: 'four-pinyin',
-    icon: '🔊',
-    title: '4 pinyin',
-    description: 'Mirá el carácter y elegí el pinyin',
-    enabled: true,
-  },
-  {
-    key: 'quiz-easy',
-    icon: '✏️',
-    title: 'Quiz fácil',
-    description: 'Escribí el significado en español',
-    enabled: true,
-  },
-  {
-    key: 'quiz-hard',
-    icon: '🔥',
-    title: 'Quiz difícil',
-    description: 'Escribí el pinyin con tonos',
-    enabled: true,
-  },
-  {
-    key: 'time-attack',
-    icon: '⏱️',
-    title: 'Contrarreloj',
-    description: 'Próximamente',
-    enabled: false,
-  },
-  {
-    key: 'drag-drop',
-    icon: '🧩',
-    title: 'Arrastrar y soltar',
-    description: 'Próximamente',
-    enabled: false,
-  },
+const LEVEL_TILES: { key: LevelKey; label: string; sub: string; wide?: boolean }[] = [
+  { key: '1', label: 'HSK 1', sub: 'Básico' },
+  { key: '2', label: 'HSK 2', sub: 'Elemental' },
+  { key: '3', label: 'HSK 3', sub: 'Intermedio' },
+  { key: '12', label: 'HSK 1-2', sub: 'Combinado' },
+  { key: '123', label: 'HSK 1-3', sub: 'Todo el mazo', wide: true },
 ];
 
 export const Home = () => {
   const navigate = useNavigate();
-  const startGame = useGameStore((s) => s.startGame);
-  const [level, setLevel] = useState<LevelKey>('1');
-
-  const handleStart = (mode: GameMode) => {
-    startGame(mode, level);
-    navigate('/game');
-  };
+  const completedLevels = useProgressStore((s) => s.completedLevels);
+  const activeLevel = useGameStore((s) => (s.status === 'playing' ? s.level : null));
+  const answersCount = useGameStore((s) => s.answers.length);
+  const questionsCount = useGameStore((s) => s.questions.length);
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-xl flex-col gap-8 px-4 py-10">
-      <header className="text-center">
-        <h1 className="text-4xl font-bold">
-          <span lang="zh-Hans" className="font-hanzi text-wrong">
-            汉字
-          </span>{' '}
-          Hanzi Quiz
-        </h1>
-        <p className="mt-2 text-neutral-500 dark:text-neutral-400">
-          Aprendé caracteres chinos jugando
-        </p>
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col gap-8 px-4 py-8">
+      <header className="flex items-start justify-between">
+        <div>
+          <h1 className="text-3xl font-bold sm:text-4xl">
+            <span lang="zh-Hans" className="font-hanzi text-wrong">
+              汉字
+            </span>{' '}
+            Hanzi Quiz
+          </h1>
+          <p className="mt-1 text-neutral-500 dark:text-neutral-400">
+            Aprendé caracteres chinos jugando
+          </p>
+        </div>
+        <PointsBadge />
       </header>
 
       <section>
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
-          Nivel
+          Niveles
         </h2>
-        <div className="flex flex-wrap gap-2">
-          {LEVELS.map(({ key, label }) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setLevel(key)}
-              className={`rounded-full border-2 px-4 py-2 text-sm font-medium transition-colors ${
-                level === key
-                  ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900'
-                  : 'border-neutral-200 hover:border-neutral-400 dark:border-neutral-800 dark:hover:border-neutral-600'
-              }`}
-            >
-              {label}
-              <span className="ml-1.5 opacity-60">
-                {getPool(key).length}
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
+        <div className="grid grid-cols-2 gap-3">
+          {LEVEL_TILES.map(({ key, label, sub, wide }) => {
+            const total = getPool(key).length;
+            const completed = completedLevels[key] === true;
+            const isActive = activeLevel === key;
+            const activePercent =
+              isActive && questionsCount > 0
+                ? (answersCount / questionsCount) * 100
+                : 0;
 
-      <section>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
-          Modo de juego
-        </h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {MODES.map(({ key, icon, title, description, enabled }) => (
-            <button
-              key={key}
-              type="button"
-              disabled={!enabled}
-              onClick={() => handleStart(key)}
-              className={`flex items-center gap-4 rounded-2xl border-2 border-neutral-200 px-4 py-4 text-left transition-colors dark:border-neutral-800 ${
-                enabled
-                  ? 'hover:border-neutral-400 active:scale-[0.99] dark:hover:border-neutral-600'
-                  : 'cursor-not-allowed opacity-50'
-              }`}
-            >
-              <span className="font-hanzi text-3xl" aria-hidden="true">
-                {icon}
-              </span>
-              <span>
-                <span className="block font-semibold">{title}</span>
-                <span className="block text-sm text-neutral-500 dark:text-neutral-400">
-                  {description}
-                </span>
-              </span>
-            </button>
-          ))}
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => navigate(`/level/${key}`)}
+                className={`flex flex-col justify-between rounded-3xl border-2 border-neutral-200 p-4 text-left transition-colors hover:border-neutral-400 active:scale-[0.99] dark:border-neutral-800 dark:hover:border-neutral-600 ${
+                  wide ? 'col-span-2' : 'aspect-square'
+                }`}
+              >
+                <div className="flex w-full items-start justify-between gap-2">
+                  <div>
+                    <span className="block text-xl font-bold">{label}</span>
+                    <span className="block text-sm text-neutral-500 dark:text-neutral-400">
+                      {sub}
+                    </span>
+                  </div>
+                  {completed ? (
+                    <span className="rounded-full bg-correct/10 px-2 py-0.5 text-xs font-semibold text-correct">
+                      ✓ Completado
+                    </span>
+                  ) : (
+                    isActive && (
+                      <span className="rounded-full bg-wrong/10 px-2 py-0.5 text-xs font-semibold text-wrong">
+                        ● En curso
+                      </span>
+                    )
+                  )}
+                </div>
+
+                <div className={`w-full ${wide ? 'mt-4' : ''}`}>
+                  <span className="block text-sm font-medium text-neutral-500 dark:text-neutral-400">
+                    {total} caracteres
+                  </span>
+                  {isActive && (
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+                      <div
+                        className="h-full rounded-full bg-correct transition-[width]"
+                        style={{ width: `${activePercent}%` }}
+                      />
+                    </div>
+                  )}
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
       <AdSlot position="bottom" />
 
       <footer className="mt-auto text-center text-xs text-neutral-400 dark:text-neutral-600">
-        3 vidas por ronda · {getPool(level).length} preguntas en este nivel
+        Sumá ⭐ respondiendo bien y usalos para conseguir vidas extra
       </footer>
     </div>
   );

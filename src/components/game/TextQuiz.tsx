@@ -17,7 +17,8 @@ interface TextQuizProps {
  * revela la respuesta correcta.
  */
 export const TextQuiz = ({ prompt, placeholder, hint, check, reveal }: TextQuizProps) => {
-  const { question, answered, failedCurrent, answer, gameOver } = useGameEngine();
+  const { question, answered, failedCurrent, awaitingRescue, answer, gameOver } =
+    useGameEngine();
   const [value, setValue] = useState('');
   const [shaking, setShaking] = useState(false);
 
@@ -25,7 +26,7 @@ export const TextQuiz = ({ prompt, placeholder, hint, check, reveal }: TextQuizP
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (answered || !value.trim()) return;
+    if (answered || awaitingRescue || !value.trim()) return;
     if (check(value, question)) {
       answer(true);
     } else {

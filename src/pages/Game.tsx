@@ -10,6 +10,7 @@ import { QuizEasy } from '../components/game/QuizEasy';
 import { QuizHard } from '../components/game/QuizHard';
 import { TimeAttack } from '../components/game/TimeAttack';
 import { DragDrop } from '../components/game/DragDrop';
+import { RescuePanel } from '../components/game/RescuePanel';
 import type { GameMode } from '../types';
 
 const MODE_COMPONENTS: Record<GameMode, ComponentType> = {
@@ -25,13 +26,15 @@ export const Game = () => {
   const navigate = useNavigate();
   const status = useGameStore((s) => s.status);
   const mode = useGameStore((s) => s.mode);
+  const level = useGameStore((s) => s.level);
   const questions = useGameStore((s) => s.questions);
   const currentIndex = useGameStore((s) => s.currentIndex);
   const lives = useGameStore((s) => s.lives);
   const streak = useGameStore((s) => s.streak);
+  const pointsRound = useGameStore((s) => s.pointsRound);
   const answered = useGameStore((s) => s.answered);
+  const awaitingRescue = useGameStore((s) => s.awaitingRescue);
   const nextQuestion = useGameStore((s) => s.nextQuestion);
-  const reset = useGameStore((s) => s.reset);
 
   if (status === 'idle') return <Navigate to="/" replace />;
   if (status === 'finished') return <Navigate to="/results" replace />;
@@ -42,20 +45,14 @@ export const Game = () => {
   const gameOver = lives <= 0;
   const showAd = currentIndex > 0 && currentIndex % 10 === 0;
 
-  const handleQuit = () => {
-    if (window.confirm('¿Salir de la partida? Se perderá el progreso.')) {
-      reset();
-      navigate('/');
-    }
-  };
-
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-4 py-4">
       <header className="flex items-center gap-4">
         <button
           type="button"
-          onClick={handleQuit}
-          aria-label="Salir de la partida"
+          onClick={() => navigate(`/level/${level}`)}
+          aria-label="Salir (tu progreso se guarda)"
+          title="Salir — tu progreso se guarda"
           className="rounded-full p-2 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-900 dark:hover:text-neutral-300"
         >
           ✕
@@ -68,7 +65,10 @@ export const Game = () => {
         <span>
           {currentIndex + 1} / {total}
         </span>
-        {streak >= 3 && <span>🔥 racha ×{streak}</span>}
+        <span className="flex items-center gap-3">
+          {streak >= 3 && <span>🔥 ×{streak}</span>}
+          <span>⭐ +{pointsRound}</span>
+        </span>
       </div>
 
       {showAd && <AdSlot position="between-questions" className="my-2" />}
@@ -89,6 +89,8 @@ export const Game = () => {
           </button>
         )}
       </footer>
+
+      {awaitingRescue && <RescuePanel />}
     </div>
   );
 };

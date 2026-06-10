@@ -8,19 +8,29 @@ hispanohablantes que estudian mandarín. Inspirado en la mecánica de
 
 - **600 caracteres** con pinyin y significado en español: HSK 1 (150),
   HSK 2 (150) y HSK 3 (300), combinables (HSK 1-2, HSK 1-3).
+- **Niveles como pantallas**: en el inicio se elige el nivel (tarjetas
+  con estado Completado / En curso) y adentro aparecen sus modos.
 - **4 modos de juego**: elegir el carácter desde el pinyin, elegir el
   pinyin desde el carácter, escribir el significado (quiz fácil) y
   escribir el pinyin con tonos (quiz difícil). Contrarreloj y
   drag & drop tienen la estructura lista para implementarse.
-- **3 vidas por ronda**: cada error descuenta una vida y se puede
-  reintentar la misma pregunta; al agotarse las vidas se revela la
-  respuesta y termina la ronda.
-- Pantalla de resultados con porcentaje, mejor racha y lista de
-  caracteres fallados para repasar.
+- **3 vidas por ronda** con reintentos en la misma pregunta. Al quedarte
+  sin vidas podés **salvarte**: ver un video con recompensa (+1 vida) o
+  gastar 100 ⭐.
+- **Puntos**: +10 por acierto limpio, +5 si costó; son la moneda para
+  comprar vidas extra y persisten entre sesiones.
+- **Progreso guardado**: la partida se persiste sola (localStorage);
+  podés salir y retomarla desde la pantalla del nivel, incluso tras
+  cerrar el navegador.
+- **Nivel completado**: al terminar una ronda entera el nivel queda
+  marcado ✓ y se puede seguir jugando para repasar.
+- Pantalla de resultados con porcentaje, puntos ganados, mejor racha y
+  lista de caracteres fallados para repasar.
 - Modo claro/oscuro automático (`prefers-color-scheme`) y diseño
   responsive (mobile-first).
-- Componente `AdSlot` vacío, listo para activar Google AdSense sin
-  refactorizar.
+- **Listo para publicidad sin refactorizar**: `AdSlot` (banners, vacío
+  por ahora) y `services/ads.ts` (rewarded video, simulado por ahora)
+  son los únicos puntos a completar al integrar AdSense/AdMob.
 
 ## Stack
 
@@ -50,13 +60,15 @@ rutas directas: Vercel lo maneja con `vercel.json` (ya incluido).
 
 ```
 src/
+├── config.ts      # reglas: vidas, puntos, costo de rescate, modos
 ├── data/          # datasets HSK 1-3 hardcodeados + getPool()
 ├── components/
-│   ├── ui/        # LivesDisplay, ProgressBar, HanziCard, AdSlot
-│   └── game/      # un componente por modo + bases compartidas
-├── store/         # gameStore (Zustand): estado global de la ronda
+│   ├── ui/        # LivesDisplay, ProgressBar, HanziCard, AdSlot, PointsBadge
+│   └── game/      # un componente por modo + bases + RescuePanel
+├── services/      # ads.ts: rewarded video (único punto de integración)
+├── store/         # gameStore (ronda, persistida) + progressStore (⭐/niveles)
 ├── hooks/         # useGameEngine: opciones, vidas, aciertos
-├── pages/         # Home, Game, Results
+├── pages/         # Home (niveles), Level (modos), Game, Results
 ├── types/         # HanziEntry, GameMode, LevelKey, GameState
 └── utils/         # shuffle/distractores y normalización de texto
 ```

@@ -13,13 +13,14 @@ interface MultipleChoiceProps {
  * marca en verde al acertar o se revela al agotarse las vidas.
  */
 export const MultipleChoice = ({ prompt, renderOption }: MultipleChoiceProps) => {
-  const { question, options, answered, answer, gameOver } = useGameEngine();
+  const { question, options, answered, awaitingRescue, answer, gameOver } =
+    useGameEngine();
   const [wrongPicks, setWrongPicks] = useState<ReadonlySet<string>>(new Set());
 
   if (!question) return null;
 
   const handlePick = (option: HanziEntry) => {
-    if (answered || wrongPicks.has(option.hanzi)) return;
+    if (answered || awaitingRescue || wrongPicks.has(option.hanzi)) return;
     const isCorrect = option.hanzi === question.hanzi;
     if (!isCorrect) {
       setWrongPicks((prev) => new Set(prev).add(option.hanzi));

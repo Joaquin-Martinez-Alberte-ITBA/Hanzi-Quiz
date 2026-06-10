@@ -1,5 +1,6 @@
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useGameStore } from '../store/gameStore';
+import { useProgressStore } from '../store/progressStore';
 import { AdSlot } from '../components/ui/AdSlot';
 
 function resultMessage(percent: number): string {
@@ -14,14 +15,15 @@ export const Results = () => {
   const status = useGameStore((s) => s.status);
   const mode = useGameStore((s) => s.mode);
   const level = useGameStore((s) => s.level);
-  const questions = useGameStore((s) => s.questions);
   const answers = useGameStore((s) => s.answers);
   const correctCount = useGameStore((s) => s.correctCount);
   const bestStreak = useGameStore((s) => s.bestStreak);
   const lives = useGameStore((s) => s.lives);
+  const pointsRound = useGameStore((s) => s.pointsRound);
+  const levelJustCompleted = useGameStore((s) => s.levelJustCompleted);
   const mistakes = useGameStore((s) => s.mistakes);
   const startGame = useGameStore((s) => s.startGame);
-  const reset = useGameStore((s) => s.reset);
+  const points = useProgressStore((s) => s.points);
 
   if (status !== 'finished') return <Navigate to="/" replace />;
 
@@ -34,14 +36,14 @@ export const Results = () => {
     navigate('/game');
   };
 
-  const goHome = () => {
-    reset();
-    navigate('/');
-  };
-
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col gap-8 px-4 py-10">
       <header className="text-center">
+        {levelJustCompleted && (
+          <p className="mb-2 rounded-2xl bg-correct/10 px-4 py-3 text-sm font-semibold text-correct">
+            🎉 ¡Nivel completado! Podés seguir jugándolo para repasar.
+          </p>
+        )}
         {gameOver && (
           <p className="mb-2 text-sm font-medium text-wrong">
             Te quedaste sin vidas 💔
@@ -50,8 +52,13 @@ export const Results = () => {
         <p className="text-6xl font-bold">{percent}%</p>
         <p className="mt-2 text-lg font-medium">{resultMessage(percent)}</p>
         <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-          {correctCount} de {total} respondidas correctamente
-          {total < questions.length && ` · ${questions.length} en total`}
+          {correctCount} de {total} respondidas sin errores
+        </p>
+        <p className="mt-3 text-sm font-medium">
+          ⭐ +{pointsRound} puntos
+          <span className="ml-2 text-neutral-400 dark:text-neutral-600">
+            · total {points.toLocaleString('es')}
+          </span>
         </p>
         {bestStreak >= 3 && (
           <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
@@ -101,10 +108,10 @@ export const Results = () => {
         </button>
         <button
           type="button"
-          onClick={goHome}
+          onClick={() => navigate(`/level/${level}`)}
           className="w-full rounded-2xl border-2 border-neutral-200 px-4 py-3 font-medium transition-colors hover:border-neutral-400 dark:border-neutral-800 dark:hover:border-neutral-600"
         >
-          Volver al inicio
+          Volver al nivel
         </button>
       </footer>
     </div>
